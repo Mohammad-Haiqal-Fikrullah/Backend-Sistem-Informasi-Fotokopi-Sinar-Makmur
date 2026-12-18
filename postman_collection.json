@@ -1,0 +1,1061 @@
+{
+  "info": {
+    "_postman_id": "7a8f2c4e-9b10-4c63-8d41-6e2f90a1b3c4",
+    "name": "ArenaBook Backend REST API",
+    "description": "Koleksi resmi Postman untuk ArenaBook Backend REST API (Arena Panggulaan) berdasarkan sot_backend/docs/API_SPECH.md, sot_backend/database/demoData.sql, dan implementasi Express.js + MySQL.\n\nCatatan Port: Default collection variable {{base_url}} adalah http://localhost:3000/api/v1 sesuai ketentuan. Jika server lokal berjalan pada PORT=5000 (default .env.example), ubah nilai {{base_url}} menjadi http://localhost:5000/api/v1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "booking_id",
+      "value": "AB-20261219-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "description": "Verifikasi status server Express dan konektivitas pool MySQL.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Memeriksa kesehatan server Express dan koneksi pool MySQL (`SELECT 1`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Endpoint registrasi pelanggan, login (email atau nomor WhatsApp), dan profil akun terautentikasi.",
+      "item": [
+        {
+          "name": "Register Pelanggan",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Budi Santoso\",\n  \"email\": \"budi.santoso@example.com\",\n  \"phone_number\": \"081234567899\",\n  \"password\": \"password123\",\n  \"confirm_password\": \"password123\",\n  \"agree_terms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Mendaftarkan akun pelanggan baru. Server selalu memaksa `user_role = 'Pelanggan'`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Pelanggan (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login berhasil mengembalikan token JWT', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rizky.pratama@example.com\",\n  \"password\": \"password123\",\n  \"portal\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login menggunakan akun demo Pelanggan (`rizky.pratama@example.com` atau `081234567890` dari demoData.sql) dan menyimpan JWT ke `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Admin (Auto-Save Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login Admin berhasil mengembalikan token JWT', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin.arena@arenabook.id\",\n  \"password\": \"admin123\",\n  \"portal\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login menggunakan akun demo Admin (`admin.arena@arenabook.id` atau `081100008888` dari demoData.sql) dan menyimpan JWT ke `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profil Pengguna (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Mengambil profil pengguna yang sedang terautentikasi."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master Data (Lapangan, Jadwal & Pembayaran)",
+      "description": "Endpoint publik katalog lapangan Arena Panggulaan, ketersediaan slot harian, dan metode pembayaran aktif.",
+      "item": [
+        {
+          "name": "Daftar Lapangan",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/courts?sport_type=Futsal",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "courts"
+              ],
+              "query": [
+                {
+                  "key": "sport_type",
+                  "value": "Futsal",
+                  "description": "Opsional: Futsal atau Badminton",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil daftar lapangan Arena Panggulaan (`FUT-01` Ben Stadium & `BDM-01` Lapangan Bulu Tangkis Panggulaan)."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Lapangan",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/courts/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "courts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "FUT-01",
+                  "description": "ID lapangan: FUT-01 atau BDM-01"
+                }
+              ]
+            },
+            "description": "Mengambil detail satu lapangan beserta daftar fasilitas dan tata tertib."
+          },
+          "response": []
+        },
+        {
+          "name": "Cek Jadwal & Ketersediaan Slot",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schedules?booking_date=2026-12-19",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "schedules"
+              ],
+              "query": [
+                {
+                  "key": "booking_date",
+                  "value": "2026-12-19",
+                  "description": "Format YYYY-MM-DD (default hari ini, maks. 30 hari ke depan)"
+                },
+                {
+                  "key": "sport_type",
+                  "value": "Futsal",
+                  "description": "Opsional: Futsal atau Badminton",
+                  "disabled": true
+                },
+                {
+                  "key": "court_id",
+                  "value": "FUT-01",
+                  "description": "Opsional: FUT-01 atau BDM-01",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil status ketersediaan slot `08:00` s.d. `21:00` per lapangan untuk tanggal tertentu."
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Metode Pembayaran",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payment-methods",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payment-methods"
+              ]
+            },
+            "description": "Mengambil daftar metode pembayaran aktif (`QRIS`, `BCA Virtual Account`, `Mandiri Virtual Account`, `GoPay / E-Wallet`, `Tunai (Kasir)`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bookings & E-Tiket",
+      "description": "Alur pemesanan lapangan, riwayat, pembatalan, simulasi pembayaran, dan E-Tiket Digital Pass.",
+      "item": [
+        {
+          "name": "Buat Pemesanan Baru",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.id) {",
+                  "        pm.collectionVariables.set('booking_id', jsonData.data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"court_id\": \"FUT-01\",\n  \"booking_date\": \"2026-12-19\",\n  \"start_slot_time\": \"09:00\",\n  \"duration_hours\": 2,\n  \"customer_name\": \"Rizky Pratama\",\n  \"customer_phone\": \"0812-3456-7890\",\n  \"payment_method_id\": \"QRIS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings"
+              ]
+            },
+            "description": "Membuat pemesanan baru dalam transaksi SQL (`FOR UPDATE`). Total biaya dihitung otomatis oleh server berdasarkan `courts.hourly_rate * duration_hours`."
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Riwayat Pemesanan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bookings?page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "booking_status",
+                  "value": "Terkonfirmasi",
+                  "description": "Opsional: Terkonfirmasi | Menunggu Pembayaran | Dibatalkan",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Rizky",
+                  "description": "Opsional: cari ID booking, nama pemesan, atau nama lapangan",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Pelanggan hanya menerima pemesanan miliknya; Admin menerima seluruh pemesanan."
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Pemesanan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bookings/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{booking_id}}",
+                  "description": "ID pemesanan, misal AB-20261219-001"
+                }
+              ]
+            },
+            "description": "Mengambil detail satu pemesanan (hanya pemilik atau Admin)."
+          },
+          "response": []
+        },
+        {
+          "name": "Simulasi Pembayaran",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"success\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/:id/simulate-payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                ":id",
+                "simulate-payment"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{booking_id}}"
+                }
+              ]
+            },
+            "description": "Menyimulasikan penyelesaian (`success`) atau kegagalan (`failure`) pembayaran prototipe (`is_simulation: true`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Batalkan Pemesanan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bookings/:id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{booking_id}}"
+                }
+              ]
+            },
+            "description": "Membatalkan pemesanan. Pelanggan hanya boleh membatalkan booking miliknya yang masih berstatus `Menunggu Pembayaran`."
+          },
+          "response": []
+        },
+        {
+          "name": "Ambil E-Tiket Digital Pass",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/bookings/:id/ticket",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bookings",
+                ":id",
+                "ticket"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{booking_id}}"
+                }
+              ]
+            },
+            "description": "Mengambil E-Tiket Digital Pass (`booking_status = 'Terkonfirmasi'` dan `payment_status = 'Berhasil'`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin — Manajemen Lapangan & Kasir",
+      "description": "Endpoint khusus Admin untuk mengatur tarif/status lapangan dan mengonfirmasi pembayaran tunai kasir.",
+      "item": [
+        {
+          "name": "Ubah Tarif Lapangan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hourly_rate\": 160000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/courts/:id/price",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "courts",
+                ":id",
+                "price"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "FUT-01"
+                }
+              ]
+            },
+            "description": "Memperbarui tarif sewa per jam (`hourly_rate`) lapangan."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Status Operasional Lapangan",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operational_status\": \"Pemeliharaan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/courts/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "courts",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "BDM-01"
+                }
+              ]
+            },
+            "description": "Mengubah status operasional lapangan (`Tersedia` atau `Pemeliharaan`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Konfirmasi Pembayaran Tunai Kasir",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/bookings/:id/cashier-confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "bookings",
+                ":id",
+                "cashier-confirm"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{booking_id}}"
+                }
+              ]
+            },
+            "description": "Konfirmasi pembayaran tunai di kasir GOR (`payment_status = 'Berhasil'`, `booking_status = 'Terkonfirmasi'`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin — Manajemen Pengguna",
+      "description": "Endpoint khusus Admin untuk melihat daftar akun, menambah staf/admin baru, mengubah role, dan menghapus pengguna.",
+      "item": [
+        {
+          "name": "Daftar Pengguna",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Rizky",
+                  "description": "Opsional: cari nama, email, no WA, atau ID",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil daftar seluruh akun pengguna tanpa kolom `password_hash`."
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Akun Admin Baru",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Staf Kasir 2\",\n  \"email\": \"kasir2@arenabook.id\",\n  \"phone_number\": \"081122334455\",\n  \"password\": \"passwordaman123\",\n  \"user_role\": \"Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Membuat akun Admin (atau Pelanggan) baru oleh Admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Role Pengguna",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_role\": \"Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/users/:id/role",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "role"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "usr-2",
+                  "description": "ID akun pengguna target (misal usr-2 dari demoData.sql)"
+                }
+              ]
+            },
+            "description": "Mengubah `user_role` pengguna (`Pelanggan` atau `Admin`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Pengguna",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "usr-2",
+                  "description": "ID pengguna yang akan dihapus (dilarang menghapus akun admin sendiri)"
+                }
+              ]
+            },
+            "description": "Menghapus akun pengguna (admin tidak diperbolehkan menghapus akun dirinya sendiri)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Laporan Keuangan",
+      "description": "Rekapitulasi omzet transaksi (ketat `payment_status = 'Berhasil'`) dan ekspor CSV.",
+      "item": [
+        {
+          "name": "Laporan Transaksi & Omzet",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "2026-12-01",
+                  "description": "Opsional: YYYY-MM-DD",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2026-12-31",
+                  "description": "Opsional: YYYY-MM-DD",
+                  "disabled": true
+                },
+                {
+                  "key": "sport_type",
+                  "value": "Futsal",
+                  "description": "Opsional: Futsal atau Badminton",
+                  "disabled": true
+                },
+                {
+                  "key": "booking_status",
+                  "value": "Terkonfirmasi",
+                  "description": "Opsional: Terkonfirmasi | Menunggu Pembayaran | Dibatalkan",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengambil ringkasan omzet dan daftar transaksi terfilter. Total pendapatan hanya menghitung `payment_status = 'Berhasil'`."
+          },
+          "response": []
+        },
+        {
+          "name": "Ekspor Laporan CSV (UTF-8 BOM)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/reports/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "reports",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "2026-12-01",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2026-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "sport_type",
+                  "value": "Futsal",
+                  "disabled": true
+                },
+                {
+                  "key": "booking_status",
+                  "value": "Terkonfirmasi",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Mengunduh laporan transaksi terfilter dalam format `text/csv; charset=utf-8` dengan UTF-8 BOM."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
